@@ -37,7 +37,7 @@ Reviewers read code; they don't run `flutter test` — a test-writer may be writ
 Each prompt contains: the exact file list (or commit range and how to diff it), the feature name, one line on what the batch was meant to do (from the spec or conversation), and "report only — don't edit". Don't paste file contents; they read the files themselves.
 
 ## Step 2b — Tests check (once the batch's tests exist)
-One `flutter-kit:correctness-reviewer` call in **tests-check mode**: the batch's new and changed files under `test/`, plus the production files they cover for reference. It reports tests that can't fail, branches with no test, fakes that hide a bug, `skip:` without a reported bug, and test-convention breaks. When `/spec-batch` drives, it runs after the test-writer returns, while the reviewers' findings are already with the user; standalone, run it alongside Step 2 if the tests already exist.
+One `flutter-kit:correctness-reviewer` call in **tests-check mode**: the batch's new and changed files under `test/`, plus the production files they cover for reference. It reports tests that can't fail, branches with no test, fakes that hide a bug, `skip:` without a reported bug, and test-convention breaks — high and medium are fixed with the batch, low ones are only listed. When `/spec-batch` drives, it runs after the test-writer returns, while the reviewers' findings are already with the user; standalone, run it alongside Step 2 if the tests already exist.
 
 ## Step 3 — Merge into one report
 - Drop duplicates (the same issue found by more than one → keep one, note all sources).

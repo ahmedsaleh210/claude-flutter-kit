@@ -25,7 +25,7 @@ Claim it like any batch. Scope = every fast batch's commit (their hashes are on 
    - one `flutter-kit:correctness-reviewer` in **tests-check mode** on all the plan's test files.
    With more than 4 batches, pair neighbouring batches into one reviewer each, to stay near 8 agents.
 2. Merge everything into one report (`/review-batch` Step 3) and ask **one** question: which items to apply, and whether to commit once tests are green.
-3. Apply as in normal step 6: every chosen bug gets its regression test first (one `flutter-kit:test-writer` call in regression mode, with the tests-check findings), red on the current code, then the fix, then green. Bugs not applied go to `## Follow-ups`.
+3. Apply as in normal step 6: every chosen bug gets its regression test first (one `flutter-kit:test-writer` call in regression mode, with the tests check's high and medium findings; low ones go to `## Follow-ups`), red on the current code, then the fix, then green. Bugs not applied go to `## Follow-ups`.
 4. Commit the review fixes (`fix(<plan>): final review`, by path).
 5. `/simplify` on the whole plan's `lib/` (`/review-batch` Step 4), then the affected tests of the files it changed; undo any cleanup that breaks a test. Commit it separately (`refactor(<plan>): simplify`), so it can be reverted alone.
 6. Mark the review batch `done`, set the plan's `Status: done`, hand off with the final summary.

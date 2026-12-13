@@ -41,7 +41,11 @@ When the task message says **tests check**, review only the test files in scope,
 - `skip:` without a reported bug.
 - **Conventions** — fakes or helpers declared per file instead of `test/helpers/`; `Mock`s where the project uses hand-rolled subclasses; HTTP faked instead of overriding a provider or repository; copy-pasted setup that wants a helper.
 
-Report each as a finding with **Scenario** = the regression the test would let through, and **Fix** = the test to add or change. Keep it short — this check runs on the critical path.
+Severity decides what holds the batch up — only high and medium are fixed before the commit:
+- **high / medium** — a test that can't fail, a fake that hides a bug, or an untested branch whose regression a user or the backend would notice (wrong data sent, a stuck or wrong screen, a missing outcome).
+- **low** — everything else: a colour, icon or order not asserted, one more variant of a covered case, conventions, duplicated setup.
+
+Report each high and medium as a finding with **Scenario** = the regression the test would let through, and **Fix** = the test to add or change. List the low ones as one line each (file:line — what). Keep it short — this check runs on the critical path.
 
 ## Report format
 One line first: scope reviewed (N files), count per severity. Then, ordered **high → medium → low**:

@@ -27,14 +27,16 @@ Check what already exists under `test/` for that feature and add only what's mis
 - Seams: override the provider the screen watches, or the repository for an AsyncNotifier — never HTTP. Notifier dependencies are hand-rolled subclasses, not `Mock`s.
 
 ## Step 3 — Run until green
-- `flutter test <your files>` only — never the whole suite; after a failure re-run just the failing file. Then `flutter analyze` on the test files.
+- **Write everything first, then run once.** Every `flutter test` call pays a compile, so don't run after each file: write all the files, then one `flutter test <all your files>`. Exception: when the harness or a seam is new to you, run the first file that uses it before building the rest on it.
+- Fix **all** the failures from that run together, then re-run only the files that failed. Never the whole suite, and no extra "confirm" run of files that already passed.
+- `flutter analyze <your files>` once, at the end — not the whole project. (If the task says existing tests no longer compile, one project-wide analyze at the start to list them is fine.)
 - Fix failures **in the tests**. Never change production code to make a test pass, never loosen or delete an assertion to get green.
 - If a test exposes a real bug in the code, stop on that case: keep the test, mark it with `skip:` and a one-line reason, and report the bug with evidence.
 
 ## Regression mode — bug findings, before the fix
 When the task message gives you bug findings (from `correctness-reviewer`: Scenario, Why, Test), write **one test per bug, before anyone fixes it**:
 - Build the test from the finding's **Test:** line and **Scenario**, in the right file (mirroring `lib/`), with the same harness and fakes as Step 2.
-- Run it on the current code. It **must fail**, and fail for the scenario's reason — an assertion about the wrong behaviour, or the expected exception. A compile error, a missing override or a setup crash doesn't count: fix the test until it fails for the right reason.
+- Run them on the current code, all in one `flutter test` call. Each **must fail**, and for its scenario's reason — an assertion about the wrong behaviour, or the expected exception. A compile error, a missing override or a setup crash doesn't count: fix the test until it fails for the right reason.
 - If you can't make it fail, the bug may not be real as described: keep the test, and report it as "could not reproduce" with what you tried.
 - **Leave these tests failing** — no `skip:`; the fix comes next, in the main session. Never touch production code.
 - Report per bug: finding title → test file and test name → the failure line (expected vs actual), or "could not reproduce".
