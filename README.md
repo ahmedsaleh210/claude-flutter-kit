@@ -64,6 +64,8 @@ Or for yourself, in any session:
 Don't keep copies of these skills in a repo's `.claude/skills/` — same-named project skills load alongside the plugin's.
 
 ## Daily use
+Full walkthrough in Arabic: [docs/workflow.ar.md](docs/workflow.ar.md).
+
 - Skills trigger on their own when the task matches (or call them: `/riverpod`, `/flutter-kit:riverpod`).
 - Spec work: `/spec-batch specs/… [Figma links]` plans the batches (no code); then `/spec-batch` (or `/spec-batch <plan>` when several plans are active) in a fresh session per batch. Design only? `/spec-batch <Figma links>` drafts the spec first for you to review.
 - After each batch: `/review-batch`. At the end of a feature: `/review-batch full`.
