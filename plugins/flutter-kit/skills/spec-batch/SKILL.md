@@ -1,7 +1,7 @@
 ---
 name: spec-batch
 description: Drive spec-based work through planned batches, one batch per session, in a feature-based Riverpod Flutter app. First run (with spec paths and/or Figma links) only plans — gap check, spec-vs-design check, open questions, batches — into its own plan file under specs/_progress/; with Figma links and no spec it drafts the spec from the design first. Each later run (no arguments) implements the next batch end to end — explore, architecture options (two architect agents, only when there's a real structural decision), implement (from its Figma frames, or matching an existing screen when there's no design), review, tests, verify, commit on approval — then hands off to a fresh session.
-argument-hint: "[fast] [new plan name] [spec files/folder] [Figma links] to plan · [plan name] or nothing to continue"
+argument-hint: "[fast] [no-tests] [new plan name] [spec files/folder] [Figma links] to plan · [plan name] or nothing to continue"
 disable-model-invocation: true
 ---
 
@@ -12,7 +12,8 @@ Every plan has its own **plan file**, `specs/_progress/<plan>.md` — one per `/
 Pick the mode from `$ARGUMENTS`:
 - **Spec paths and/or Figma links → Plan mode** — a new plan. A first word that is a new kebab-case name (not an existing plan, not a path) is the new plan's name: `/spec-batch wallet specs/wallet-flutter.md`.
 - **`fast` as the first word → Plan mode in fast mode** (`/spec-batch fast [name] specs/…`): read `${CLAUDE_SKILL_DIR}/fast.md` before planning. Fast mode is the user's choice only — never suggest it or switch a plan to it.
-- **First word names an existing plan** (no `/`, no `.md`, not a URL) **→ Continue mode** for that plan. Words after it are just a label for the session name and are ignored — except `merge` (`/spec-batch <plan> merge`), which goes straight to "Plan worktrees → Final merge".
+- **`no-tests` before the name or specs → a plan that writes no tests** (`/spec-batch no-tests [name] specs/…`, or with `fast`, in either order): read `${CLAUDE_SKILL_DIR}/no-tests.md` before planning. On an active plan (`/spec-batch <plan> no-tests`, or `/spec-batch no-tests` alone) it adds `Tests: none` to the plan's header from this batch on, then continues. The user's choice only, like fast mode.
+- **First word names an existing plan** (no `/`, no `.md`, not a URL) **→ Continue mode** for that plan. Words after it are just a label for the session name and are ignored — except `merge` (`/spec-batch <plan> merge`), which goes straight to "Plan worktrees → Final merge", and `no-tests` (above).
 - **No arguments → Continue mode.** Look at the plan files whose `Status:` is `active` — for a plan with a worktree on `plan/<plan>` (`git worktree list --porcelain`), read its status and next batch from the worktree's copy; the copy here stops at the point the worktree was created:
   - none → say so (list finished plans, and any `Status: planning` file — an unfinished planning run) and ask what to plan from;
   - one → continue it;
@@ -90,6 +91,8 @@ Stop. Tell the user the first batch's title and: open a new session and run `/sp
 8. Say in one line which batch you're starting (or resuming), what it covers, and its design source.
 
 **Fast plans:** if the plan file's header says `Mode: fast`, read `${CLAUDE_SKILL_DIR}/fast.md` now — it replaces steps 3, 5 and 6 and runs the final review batch. Any other plan follows the steps below as written.
+
+**No-tests plans:** if the header says `Tests: none`, read `${CLAUDE_SKILL_DIR}/no-tests.md` now — it changes steps 5, 6 and 9. It can come together with `Mode: fast`.
 
 **Keep `Stage:` current** as you go — `exploring` → `implementing` → `testing & reviewing` → `applying` → `ready to commit` — and add a short `Notes:` line at each milestone (e.g. "notifier + repo done, screen pending"). That is what lets an interrupted batch resume without redoing work.
 
@@ -211,6 +214,7 @@ Never push.
 
 Status: planning | active | done
 Mode: fast   (only for a fast plan — see fast.md; no line = normal)
+Tests: none   (only for a no-tests plan — see no-tests.md; no line = tests are written)
 Planning session: <session id>   (written by the planning run; the naming hook uses it)
 Worktree: ../<repo>--<plan> · branch plan/<plan> · base main   (only for a plan running in a worktree)
 Specs: specs/a.md, specs/b.md, api-specs/x.json
