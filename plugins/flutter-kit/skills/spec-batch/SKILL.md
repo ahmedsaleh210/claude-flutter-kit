@@ -181,7 +181,7 @@ Bring the base branch in, so conflicts are solved here and never in the base fol
    - **`lang.json`**: keep both sides' keys; make sure the JSON is valid and no key is duplicated.
    - **Additive lists** (`ApiConstants`, barrels, `pubspec.yaml` dependencies, plan files' Decisions/Follow-ups): keep both sides.
    - **Real code conflicts** (same widget, notifier or model changed on both sides): show both versions and ask.
-3. Regenerate: `flutter pub get`, `dart run generate/strings/main.dart` (stop it after it prints success if it starts a watcher), `dart run build_runner build --delete-conflicting-outputs`.
+3. Regenerate: `flutter pub get`, `dart run generate/strings/main.dart --once` (if the app's generator doesn't handle `--once` it keeps watching: run it in the background and stop it after it prints success), `dart run build_runner build --delete-conflicting-outputs`.
 4. `flutter analyze` (whole project — a merge can compile-break without any textual conflict, e.g. a renamed method used elsewhere) and the affected tests of the files the merge changed (Rules → "Test scope"). Fix before committing.
 5. Ask, then commit the merge.
 

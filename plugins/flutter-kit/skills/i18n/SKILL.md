@@ -6,7 +6,7 @@ description: Add or update localization keys in a feature-based Riverpod Flutter
 # Localization (easy_localization + custom generator)
 
 ## Golden rule
-Edit **`assets/translations/lang.json` ONLY**. Never hand-edit `en.json`, `ar.json`, or `locale_keys.g.dart` — they're generated. The watcher regenerates `locale_keys.g.dart` within ~5s. Do not run the generator yourself unless the watcher isn't running (see the stale-watcher note below).
+Edit **`assets/translations/lang.json` ONLY**. Never hand-edit `en.json`, `ar.json`, or `locale_keys.g.dart` — they're generated. The watcher regenerates `locale_keys.g.dart` within ~5s. If no watcher is running, generate with `--once` (see Step 6) — the bare command is itself the watcher and never exits.
 
 ## Step 1 — Add the pair
 Format is `"English": "Arabic"`:
@@ -45,5 +45,5 @@ Form fields use `hintText:` (not `hint`/`label`).
 
 ## Step 6 — Verify
 - Wait for the watcher (~5s), then confirm the exact generated getter name in `lib/src/config/language/locale_keys.g.dart`.
-- If `locale_keys.g.dart` isn't updating: kill stale `generate/strings` watcher processes and re-run `dart run generate/strings/main.dart` — then **stop** that run once it prints success, or you leave a second long-lived watcher behind (the exact problem you're fixing).
+- If `locale_keys.g.dart` isn't updating: run `dart run generate/strings/main.dart --once`, which generates and exits. First check that the app's `generate/strings/main.dart` handles `--once`: an older copy ignores the flag and keeps watching, so run it in the background there and **stop** it once it prints success. Never put the bare command in a foreground command or a chain — everything after it waits forever.
 - When verifying in-app: hot reload shows **raw keys** (and false overflows) until a **hot restart** loads translations — and restart resets navigation, so navigate back to the screen.
