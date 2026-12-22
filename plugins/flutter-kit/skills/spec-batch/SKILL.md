@@ -242,7 +242,7 @@ Notes: <after done — deviations, deferred items>
 Goal: …
 Covers: …
 Design: <Figma links> | none — match <screen path> | deferred — waiting for design
-Session: 20261022-171500 · started 2026-10-22 17:15 · romway-provider · main
+Session: 20261022-171500 · started 2026-10-22 17:15 · my-app · main
 Stage: implementing
 Notes: repository + notifier done; screen next
 
