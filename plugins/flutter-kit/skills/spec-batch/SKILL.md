@@ -127,11 +127,11 @@ The test-writer and the reviewers don't need each other's output, so they run at
 - **In one message**, launch `flutter-kit:test-writer` on this batch's scope **and** the three reviewers from `/review-batch` Step 2 on the batch's production code. **Last batch of the plan → full mode**: correctness and smells on this batch, a cross-batch architecture pass over the whole plan (scope: from the plan's first batch commit).
 - **Don't edit code while the test-writer runs** — it is writing tests against the code as it is.
 - **When the reviewers return** (usually first): merge their findings (`/review-batch` Step 3) and ask **one** question right away, while the tests are still being written — which items to apply, and whether to commit once tests are green — e.g. "Apply 1, 3, 5, then run the tests and commit this batch's files if everything is green?" Offer: apply the recommended ones + commit (recommended) · choose items · apply but don't commit yet. The commit answer is used in step 9.
-- **When the test-writer returns:** run the batch's **affected tests** (Rules → "Test scope"). A bug the tests expose is fixed as in step 4 before going on.
+- **When the test-writer returns:** run the **narrow set** (Rules → "Test scope"), without the files it just ran green — the code hasn't changed since. A bug the tests expose is fixed as in step 4 before going on.
 - **Tests check:** launch `flutter-kit:correctness-reviewer` once in **tests-check mode** on the batch's test files (`/review-batch` Step 2b) — tests that can't fail, branches with no test, fakes that hide a bug, test conventions. A few minutes; it reads the tests against the code they cover. **Wait for it before step 6**, even if the user has already answered, so one test-writer call carries everything.
 
 ### 6. Apply — test first for bugs
-- Apply only the items the user chose, then `flutter analyze` and the affected tests again — the batch's one wide run; after it, re-run only files that failed.
+- Apply only the items the user chose, then `flutter analyze` and the narrow set again (Rules → "Test scope").
   - **Bugs (correctness findings) — test first, red then green.** Before touching the code, launch `flutter-kit:test-writer` **once** in regression mode with every chosen bug (its Scenario and **Test:** line), plus the tests check's **high and medium** findings (missing or weak tests to add or fix). One call — never a second one for the tests check. Each regression test must **fail on the current code** for the reason in the scenario. Then fix the code and rerun: green. A test that can't be made to fail means the bug isn't real as described — say so and ask before fixing it anyway.
   - **Tests-check findings** only touch tests, so high and medium go in without another question — list them in the summary. **Low** ones don't hold the batch up: record them as one `- [tests] …` line in `## Follow-ups`. With no chosen bug and no high or medium finding, skip this test-writer call. One that exposes a production bug goes through the bug flow above and is asked about first.
   - **Bugs not applied** (skipped or deferred, high or medium) go to the plan's `## Follow-ups` with the scenario and the Test line, so they aren't lost. Review fixes that break a test: fix the code, or update the test only when the agreed change intentionally changed that behaviour.
@@ -145,6 +145,7 @@ Mark the batch `done` (set `Stage: done`; drop the `Session:` line), add notes (
 
 ### 9. Commit — this batch's files only
 - **Regenerate first:** run `dart run build_runner build --delete-conflicting-outputs` (and the strings generator if `lang.json` changed) so every generated file matches the code being committed — a provider whose doc comment changed still changes its `.g.dart`.
+- **No test hook** (Rules → "Test scope") → the batch's one wide run goes here, now that the code is final. With a hook, no test run at commit time.
 - Build the file list: every file this batch created or changed, the plan file, and the generated files that come with them (`*.g.dart` of its providers, `locale_keys.g.dart` / `en.json` / `ar.json` when it changed `lang.json`, `assets.gen.dart` when it added assets).
 - Anything from the **pre-existing changes** (step 0) stays out. If this batch also edited one of those files, ask before including it — the commit would carry someone else's change too. Generated files that changed only because an **earlier** commit forgot to regenerate them stay out too — offer them as a separate `chore(gen): regenerate stale generated files` commit.
 - **If the user already said "commit" in step 5** and tests are green, the list holds nothing unexpected (no pre-existing or stale files), and no review item was skipped silently → commit without asking again, then show the summary (hash, files, test results). **Otherwise** show the summary and ask.
@@ -185,14 +186,14 @@ Bring the base branch in, so conflicts are solved here and never in the base fol
    - **Additive lists** (`ApiConstants`, barrels, `pubspec.yaml` dependencies, plan files' Decisions/Follow-ups): keep both sides.
    - **Real code conflicts** (same widget, notifier or model changed on both sides): show both versions and ask.
 3. Regenerate: `flutter pub get`, `dart run generate/strings/main.dart --once` (if the app's generator doesn't handle `--once` it keeps watching: run it in the background and stop it after it prints success), `dart run build_runner build --delete-conflicting-outputs`.
-4. `flutter analyze` (whole project — a merge can compile-break without any textual conflict, e.g. a renamed method used elsewhere) and the affected tests of the files the merge changed (Rules → "Test scope"). Fix before committing.
+4. `flutter analyze` (whole project — a merge can compile-break without any textual conflict, e.g. a renamed method used elsewhere) and the narrow set of the files the merge changed — with no test hook, the wide run instead (Rules → "Test scope"). Fix before committing.
 5. Ask, then commit the merge.
 
 ### Final merge — after the last batch, or `/spec-batch <plan> merge`
 1. Check the base folder is idle: no batch `in-progress` in its plan files, and `git -C <base folder> status --porcelain` is empty. If not, say what's blocking and stop — never merge into a folder where a session is working.
 2. Sync once more (above), and set the plan's `Status: done` in the worktree.
 3. Ask, then `git -C <base folder> merge --no-ff plan/<plan>`. It should be clean after the sync; if it isn't, `git -C <base folder> merge --abort` and report.
-4. Run `flutter analyze` and the merge's affected tests in the base folder. The full suite is the pre-push hook's job, or the user's call.
+4. Run `flutter analyze` in the base folder, and the narrow set of the files the merge changed — with no test hook, the wide run instead (Rules → "Test scope").
 5. Cleanup, after asking: return the session to the base folder (ExitWorktree with `action: keep`), then `git worktree remove ../<repo>--<plan>` and `git branch -d plan/<plan>`.
 Never push.
 
@@ -202,7 +203,21 @@ Never push.
 - **One batch per session, one running batch per folder.** Don't start the next batch here even if there's context left — unless the user explicitly asks.
 - Don't skip review or tests to save time. Don't run `/feature-dev` inside this flow.
 - Never loosen or delete a failing test to get green.
-- **Test scope — no full suite inside a batch.** Run the **affected tests**: the `test/` folders of the features the batch touched; when `core/`, `config/` or shared helpers changed, add the test folders of the features that import the changed files (grep for the import), plus `test/core` and `test/architecture` if they exist. One wide run per stage at most; after a failure, re-run **only the failing files** once fixed — never the wide run again. Nothing extra at commit time. The full `flutter test` belongs to the pre-push hook / CI, or to the user when they ask.
+- **Test scope — narrow inside a batch, never the full suite.** Every test run in this flow follows this rule; other places only point here.
+  - **Narrow set** — what a stage runs, in one `flutter test` call:
+    - the test files the batch wrote or changed;
+    - for each hand-written `lib/` file it changed: the mirrored test (`lib/src/x.dart` → `test/x_test.dart`) and the tests that import it — find them with one grep over `test/` for all the changed file names. A `part` file counts as its library. A file no test reaches that way → the tests of the screen or provider that uses it;
+    - `test/architecture`, if it exists, and `test/config` when `lang.json` or anything under `lib/src/config/` changed — tests like these guard the whole project and mirror no single file.
+  - **Wide run** — the `test/` folders of the features the batch touched, plus, when `core/`, `config/` or shared helpers changed, those of the features that import the changed files, with `test/core` and `test/architecture`.
+  - **Who does the wide run:** the pre-push hook, when the repo has one that runs tests. Check it once per session, don't read the script:
+    ```bash
+    h="$(git rev-parse --git-path hooks)/pre-push"; [ -x "$h" ] && grep -v '^[[:space:]]*#' "$h" | grep -q 'flutter test' && echo "hook runs tests" || echo "no test hook"
+    ```
+    - **`hook runs tests`** → narrow set only, and the batch summary says the wide tests run on push.
+    - **`no test hook`** → narrow set at each stage, plus **one** wide run per batch: after the last code change, before the commit (step 9).
+    - A hook that runs the tests through another script isn't detected; a line in the project's CLAUDE.md saying it does counts as `hook runs tests`.
+  - **After a failure**, fix it and re-run only the files that failed — never the whole set again.
+  - Never ask `flutter-kit:test-writer` for more than its own files, and never run the full `flutter test` unless the user asks.
 - Never stage with `git add -A`, `git add .` or `git commit -a` — only this batch's files, by path.
 - **Don't end your turn in the middle of a batch.** End it only when you're asking the user something, or when the batch is handed off. While subagents run, wait for their results and keep going; if something blocks you, say what and ask.
 - **Session names come from a hook**, not from you: the plugin's UserPromptSubmit hook names the session from the plan file (`<plan> · Batch N: <title>`) when the first prompt is `/spec-batch`; a planning session becomes `<plan> · planning` (from the first word, or from the `Planning session:` line once the name is settled). If the user says the name is wrong, check the plan file's batch headings (`### N. <title> — <status>`), and tell them they can rename it (`/rename`, or Rename in the session list).
