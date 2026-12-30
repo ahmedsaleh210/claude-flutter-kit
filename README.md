@@ -36,7 +36,7 @@ A [Claude Code](https://code.claude.com) plugin marketplace with one plugin, **f
 Self-contained: no other plugin is required. `/review-batch full` also runs Claude Code's built-in `/simplify`.
 
 **Hooks** (`plugins/flutter-kit/hooks/`)
-- **dart format** — formats every `.dart` file Claude edits (generated files skipped).
+- **dart format** — formats every `.dart` file Claude writes, through the edit tools or a shell command (generated files skipped). After a shell command it formats only the files written while that command ran, so files that were already there stay as they are.
 - **Session names for `/spec-batch`** — names the session from the plan, so every batch session is easy to find (see below).
 
 ## Assumptions — read before using it elsewhere
@@ -72,7 +72,7 @@ Full walkthrough in Arabic: [docs/workflow.ar.md](docs/workflow.ar.md).
 - Ask for an agent by name: "have test-writer cover the bookings feature", "run spec-gap-checker on specs/x.md".
 
 ## Plans, batches and session names
-- A **plan** is one `/spec-batch` planning run — any number of specs (and Figma links) planned together. It has one file, `specs/_progress/<plan>.md`, holding the specs, designs, decisions and the list of batches. `Status: active` until the last batch is done, then `done`.
+- A **plan** is one `/spec-batch` planning run — any number of specs (and Figma links) planned together. It has one file, `specs/_progress/<plan>.md`, holding the specs, designs, decisions and the list of batches; the gap report from planning sits beside it in `specs/_progress/gaps/<plan>.md`. `Status: active` until the last batch is done, then `done`.
 - A **batch** is one slice of a plan, finished in one session: its own goal, requirements, design and commit.
 
 ```

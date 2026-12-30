@@ -31,4 +31,4 @@ Pay special attention to backend field names and casing, nullable vs required fi
 1. One-line summary: N requirements — ✅ a, ⚠️ b, ❌ c, ❓ d.
 2. A table per spec section: `# | requirement | status | evidence / detail`.
 3. **Open questions** — spec ambiguities or contradictions (spec vs OpenAPI, spec vs current UI) the user must decide, each phrased as a question with the options.
-4. **Suggested batches** — group the ⚠️/❌ items into small, independent batches in a sensible order (data/API first, then state, then UI).
+4. **Suggested batches** — group the ⚠️/❌ items by feature, not by layer: each batch delivers one thing the user can see or use, end to end (its models and repository, its state and its UI together), and can be committed on its own. Put a data-only batch first only when several later batches use that data.

@@ -9,6 +9,8 @@ disable-model-invocation: true
 
 Every plan has its own **plan file**, `specs/_progress/<plan>.md` — one per `/spec-batch` planning run, however many specs it covers. It is the memory between sessions: the plan, the design for each screen, every decision, and each batch's status. A new session knows only what's in that file — anything the user said while planning that a later batch needs (Figma links, decisions, which screen to copy) must be written there. Read it first; keep it current; when it and the conversation disagree, record the user's latest decision in the file. Finished plans stay in the folder as the record of what was built and why.
 
+The planning run's **gap report** is long and almost never needed whole again, so it has its own file, `specs/_progress/gaps/<plan>.md` — in a subfolder, so nothing takes it for a plan. The plan file's header points to it.
+
 Pick the mode from `$ARGUMENTS`:
 - **Spec paths and/or Figma links → Plan mode** — a new plan. A first word that is a new kebab-case name (not an existing plan, not a path) is the new plan's name: `/spec-batch wallet specs/wallet-flutter.md`.
 - **`fast` as the first word → Plan mode in fast mode** (`/spec-batch fast [name] specs/…`): read `${CLAUDE_SKILL_DIR}/fast.md` before planning. Fast mode is the user's choice only — never suggest it or switch a plan to it.
@@ -64,8 +66,10 @@ Present the list (title, goal, requirements covered, design, rough size) and let
 ### 6. Write the plan file
 Fill in `specs/_progress/<plan>.md` using the format below and set `Status: active`. Record the spec snapshot: `git log -1 --format=%h -- specs api-specs`.
 
+Write the gap report to `specs/_progress/gaps/<plan>.md`, not into the plan file, and keep the requirement ids its tables use (`R3`, `G5`…): each batch's `Covers:` line points to them.
+
 ### 7. Commit?
-Ask before committing. Stage only the plan file (and a drafted spec) **by path** — never `git add -A`, `git add .` or `commit -a`. Never push.
+Ask before committing. Stage only the plan file and its gap report (and a drafted spec) **by path** — never `git add -A`, `git add .` or `commit -a`. Never push.
 
 ### 8. Hand off
 Stop. Tell the user the first batch's title and: open a new session and run `/spec-batch` (or `/spec-batch <plan>` when more than one plan is active).
@@ -86,13 +90,15 @@ Stop. Tell the user the first batch's title and: open a new session and run `/sp
    - **Otherwise** the first `pending` batch whose design isn't `deferred`.
    - **Claim it right away**, before exploring: set its heading to `— in-progress` and add `Session: <YYYYMMDD-HHMMSS> · started <YYYY-MM-DD HH:MM> · <folder> · <branch>` and `Stage: exploring`. Save the plan file now, not at the end, so any other session in this folder sees the claim.
 5. **Resuming a taken-over batch.** Before any new work, find out what is already done: the batch's `Stage:` and `Notes:`, commits since the plan snapshot that belong to it (`git log`), and the uncommitted files that belong to it (`git diff`, untracked files — told apart from the pre-existing changes). Tell the user what's done and what's left, confirm, and continue from the recorded stage. Never rewrite code that already exists — review it and finish it.
-6. **Spec drift:** `git diff --stat <snapshot>..HEAD -- specs api-specs` (plus uncommitted spec changes). If anything changed, run `flutter-kit:spec-gap-checker` on the changed files only, show what it means for the remaining batches, and update the plan and snapshot once the user agrees.
+6. **Spec drift:** `git diff --stat <snapshot>..HEAD -- specs api-specs` (plus uncommitted spec changes). If anything changed, run `flutter-kit:spec-gap-checker` on the changed files only, show what it means for the remaining batches, and update the plan, the gap report and the snapshot once the user agrees.
 7. **Deferred designs:** if a deferred batch is next in line, ask whether its design is ready (take the links) or keep it deferred and move on.
 8. Say in one line which batch you're starting (or resuming), what it covers, and its design source.
 
 **Fast plans:** if the plan file's header says `Mode: fast`, read `${CLAUDE_SKILL_DIR}/fast.md` now — it replaces steps 3, 5 and 6 and runs the final review batch. Any other plan follows the steps below as written.
 
 **No-tests plans:** if the header says `Tests: none`, read `${CLAUDE_SKILL_DIR}/no-tests.md` now — it changes steps 5, 6 and 9. It can come together with `Mode: fast`.
+
+**The gap report is never read whole in a batch session.** Take only the rows this batch's `Covers:` line names, e.g. `grep -E '^\| *(G1|G3|L2) *\|' specs/_progress/gaps/<plan>.md`, plus a section's intro when a row needs it. A plan written before the gap report had its own file keeps it as the last section of the plan file, `## Gap report`: read the plan file up to that heading and grep the rows the same way.
 
 **Keep `Stage:` current** as you go — `exploring` → `implementing` → `testing & reviewing` → `applying` → `ready to commit` — and add a short `Notes:` line at each milestone (e.g. "notifier + repo done, screen pending"). That is what lets an interrupted batch resume without redoing work.
 
@@ -165,7 +171,7 @@ This section only applies when the user picks the worktree option in Continue st
 One batch per folder at a time. To work on two plans at once, the second plan gets its own git worktree — a separate folder of the same repo, **next to it** (`../<repo>--<plan>`), on branch `plan/<plan>` — for its whole life. Next to the repo, not inside it: a worktree inside would show up as untracked in the base folder's `git status` and be picked up by its analyzer and search. Its batches still run one after another, inside that worktree. Batches of the same plan never run in parallel.
 
 ### Create (only after the user picks it)
-1. If this plan's file isn't committed yet, commit it first (ask; by path), so the worktree has it.
+1. If this plan's file or its gap report isn't committed yet, commit it first (ask; by path), so the worktree has it.
 2. `git worktree add ../<repo>--<plan> -b plan/<plan> HEAD` (`<repo>` = this folder's name) — from the local HEAD, so local commits come along. Note the base branch (the branch checked out here) and the absolute path of both folders.
 3. **Copy the local files git doesn't carry.** A worktree starts from the last commit — uncommitted and git-ignored files stay behind. Copy these from the base folder into the same paths in the worktree (only if they exist and aren't tracked), and list what you copied:
    - `.env` files at the root (`.env`, `.env.*`) — usually listed as a pubspec asset, so the app won't build without them;
@@ -193,7 +199,9 @@ Bring the base branch in, so conflicts are solved here and never in the base fol
 1. Check the base folder is idle: no batch `in-progress` in its plan files, and `git -C <base folder> status --porcelain` is empty. If not, say what's blocking and stop — never merge into a folder where a session is working.
 2. Sync once more (above), and set the plan's `Status: done` in the worktree.
 3. Ask, then `git -C <base folder> merge --no-ff plan/<plan>`. It should be clean after the sync; if it isn't, `git -C <base folder> merge --abort` and report.
-4. Run `flutter analyze` in the base folder, and the narrow set of the files the merge changed — with no test hook, the wide run instead (Rules → "Test scope").
+4. Check what the merge brought in: `git -C <base folder> diff --quiet HEAD plan/<plan>`.
+   - **No difference** (the usual case right after the sync) → the base folder now holds exactly the code that step 2 analyzed and tested in the worktree. Don't run them again; say so in the summary.
+   - **A difference** (the base branch moved after the sync) → run `flutter analyze` in the base folder, and the narrow set of the files the merge changed — with no test hook, the wide run instead (Rules → "Test scope").
 5. Cleanup, after asking: return the session to the base folder (ExitWorktree with `action: keep`), then `git worktree remove ../<repo>--<plan>` and `git branch -d plan/<plan>`.
 Never push.
 
@@ -219,6 +227,8 @@ Never push.
   - **After a failure**, fix it and re-run only the files that failed — never the whole set again.
   - Never ask `flutter-kit:test-writer` for more than its own files, and never run the full `flutter test` unless the user asks.
 - Never stage with `git add -A`, `git add .` or `git commit -a` — only this batch's files, by path.
+- **Formatting is the plugin hook's job.** A `.dart` file you write is formatted right after — through Edit/Write or a shell command alike — and the hook says which files it changed. Don't run `dart format` yourself, and never on a folder: that reaches files that aren't this batch's.
+- **Subagents read their part of the plan, not all of it.** A prompt names the batch heading, the decision ids and the requirement ids the agent needs, and tells it to grep those out of the plan file and the gap report — never to read either file whole.
 - **Don't end your turn in the middle of a batch.** End it only when you're asking the user something, or when the batch is handed off. While subagents run, wait for their results and keep going; if something blocks you, say what and ask.
 - **Session names come from a hook**, not from you: the plugin's UserPromptSubmit hook names the session from the plan file (`<plan> · Batch N: <title>`) when the first prompt is `/spec-batch`; a planning session becomes `<plan> · planning` (from the first word, or from the `Planning session:` line once the name is settled). If the user says the name is wrong, check the plan file's batch headings (`### N. <title> — <status>`), and tell them they can rename it (`/rename`, or Rename in the session list).
 - A screen with no design is built to match an existing screen — never styled from scratch.
@@ -234,6 +244,7 @@ Planning session: <session id>   (written by the planning run; the naming hook u
 Worktree: ../<repo>--<plan> · branch plan/<plan> · base main   (only for a plan running in a worktree)
 Specs: specs/a.md, specs/b.md, api-specs/x.json
 Spec snapshot: <short hash>   ·   Planned: YYYY-MM-DD
+Gap report: specs/_progress/gaps/<plan>.md
 
 ## Designs
 | Screen | Design |
@@ -267,7 +278,11 @@ Notes: repository + notifier done; screen next
 ## Follow-ups
 - <deferred item> (from batch N)
 - [bug] <title> — path/file.dart:LINE · Scenario: … · Test: … (from batch N review, not applied)
+```
 
-## Gap report
-<spec-gap-checker table from planning, updated on spec drift>
+`specs/_progress/gaps/<plan>.md` — the spec-gap-checker tables from planning, updated on spec drift:
+```markdown
+# Gap report — <plan>
+
+<one-line summary, then a table per spec section: `ID | requirement | status | evidence / detail`>
 ```

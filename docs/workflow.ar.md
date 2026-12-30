@@ -2,7 +2,7 @@
 
 الدليل ده بيشرح إزاي تشتغل على الـ specs بالـ plugin، وإيه اللي بيحصل بالظبط في كل خطوة: مين بيعمل إيه، وفين انت لازم ترد أو توافق.
 
-> **الإصدار:** flutter-kit 0.12.0
+> **الإصدار:** flutter-kit 0.12.1
 
 ---
 
@@ -21,7 +21,8 @@
 |---|---|
 | **plan** | مجموعة الـ specs اللي بتبعتها مرة واحدة لـ `/spec-batch` (ومعاها لينكات Figma لو موجودة)، والتخطيط بتاعها. ليها ملف واحد. |
 | **batch (دفعة)** | جزء من الـ plan بيخلص في سيشن واحدة: ليه هدف، وrequirements، وتصميم، وcommit. |
-| **plan file** | `specs/_progress/<plan>.md`: فيه الـ specs، والتصميمات، والقرارات، والدفعات، وجدول الـ gap. |
+| **plan file** | `specs/_progress/<plan>.md`: فيه الـ specs، والتصميمات، والقرارات، والدفعات. |
+| **gap report** | `specs/_progress/gaps/<plan>.md`: جدول الـ gap اللي طلع وقت التخطيط. في ملف لوحده عشان هو طويل، وسيشن الدفعة بتقرا منه صفوف الدفعة بتاعتها بس. |
 | **`Status:`** | حالة الـ plan: `active` لحد ما آخر دفعة تخلص، وبعدها `done`. |
 | **`Session:`** | سطر بيتكتب في الدفعة أول ما سيشن تمسكها: إمتى، وفي أنهي فولدر، وعلى أنهي branch. |
 | **`Stage:`** | الدفعة واقفة فين: `exploring` ← `implementing` ← `testing & reviewing` ← `applying` ← `ready to commit` ← `done`. |
@@ -123,8 +124,8 @@ plan واحدة = سيشن تخطيط + سيشن لكل دفعة. وفي الم�
    - **التقسيم بالـ feature مش بالطبقات:** كل دفعة بتسلّم حاجة كاملة المستخدم يقدر يشوفها، يعني البيانات والـ state والـ UI بتاعها مع بعض. ودفعة "بيانات بس" بتتعمل بس لو أكتر من دفعة بعدها هيستخدموا البيانات دي.
    - **الحجم:** حوالي 300–500 سطر كود (والـ tests زيادة عليهم)، يعني feature كاملة تخلص في سيشن. والرقم ده إرشاد مش قاعدة.
    - كل دفعة ليها: هدف، والـ requirements اللي بتغطيها، وسطر **Design**. والسطر ده يا فيه لينكات Figma، يا `none — match <شاشة موجودة>`، يا `deferred` لحد ما التصميم ييجي.
-7. **بيكتب `specs/_progress/wallet.md`** وفيه: `Status: active`، والـ specs، والتصميمات، والقرارات، والدفعات، وجدول الـ gap.
-8. **بيسألك على الـ commit. انت توافق.** الـ commit بيبقى للـ plan file بس (ومعاه الـ spec اللي اتكتبت من التصميم لو فيه)، **وبيتضاف بالاسم**.
+7. **بيكتب `specs/_progress/wallet.md`** وفيه: `Status: active`، والـ specs، والتصميمات، والقرارات، والدفعات. وجدول الـ gap بيتكتب في ملف لوحده: `specs/_progress/gaps/wallet.md`.
+8. **بيسألك على الـ commit. انت توافق.** الـ commit بيبقى للـ plan file وملف الـ gap بس (ومعاه الـ spec اللي اتكتبت من التصميم لو فيه)، **وبيتضاف بالاسم**.
 9. **بيقولك:** "الدفعة الأولى هي كذا. افتح سيشن جديدة واكتب `/spec-batch`".
 
 > التخطيط مسموح يشتغل حتى لو فيه دفعة شغالة في الفولدر، لأنه مش بيكتب كود. هينبهك بس.
@@ -164,7 +165,7 @@ plan واحدة = سيشن تخطيط + سيشن لكل دفعة. وفي الم�
     - السيشن الأساسية بتقارن التصميمين، ولو فيه حل في النص أحسن، بيعرضه كاختيار **C**.
     - بيعرض عليك الاختيارات بتوصيته، وعدد الملفات اللي كل واحد هيلمسها. **انت تختار.**
     - أي دفعة ماشية على pattern موجود **بتعدّي الخطوة دي خالص**.
-12. **التنفيذ:** على قواعد CLAUDE.md، والـ skills بتشتغل لوحدها (`riverpod`، و`wire-endpoint`، و`pagination`، و`i18n`، و`photo-upload-field`، و`auth-flow-gotchas`). وكل ملف `.dart` بيتعمله **format لوحده** بالـ hook.
+12. **التنفيذ:** على قواعد CLAUDE.md، والـ skills بتشتغل لوحدها (`riverpod`، و`wire-endpoint`، و`pagination`، و`i18n`، و`photo-upload-field`، و`auth-flow-gotchas`). وكل ملف `.dart` بيتعمله **format لوحده** بالـ hook، سواء اتكتب بأدوات التعديل أو بأمر shell، والسيشن مبتشغّلش `dart format` بنفسها.
     - **لو الدفعة ليها Figma:** بيتأكد الأول إن أدوات Figma شغالة. **لو مش شغالة، شغل الـ UI بيوقف**، ويقولك تفتح Figma desktop. ولو قلتله صراحةً يكمّل، بيبني على شكل شاشة موجودة ويكتب `Design check: pending`.
     - **لو `none — match <شاشة>`:** بيقرا الشاشة دي الأول، ويبني بنفس الـ widgets والمسافات وأحجام الخط. **من غير ما يخترع شكل جديد.**
     - في الآخر `build_runner` و`flutter analyze`. ← `Stage: testing & reviewing`
@@ -360,7 +361,8 @@ plan واحدة = سيشن تخطيط + سيشن لكل دفعة. وفي الم�
 11. لما يبقى فاضي:
     - sync أخير، وتعلّم الـ plan `Status: done`.
     - **توافق**، فتعمل `merge --no-ff` لـ `plan/notifications` في `main`. والمفروض يعدّي نضيف، ولو معدّاش بتلغي الـ merge وتقولك.
-    - `flutter analyze` في الفولدر الأساسي، والمجموعة الضيقة بتاعة الملفات اللي الـ merge غيّرها (شوف 3.7).
+    - لو الكود بعد الـ merge هو نفسه اللي اتفحص في الـ worktree في الـ sync الأخير (وده المعتاد)، **الفحص مبيتعادش**، والسيشن بتقولك كده.
+    - لو `main` اتحرك بعد الـ sync: `flutter analyze` في الفولدر الأساسي، والمجموعة الضيقة بتاعة الملفات اللي الـ merge غيّرها (شوف 3.7).
 12. **توافق** على مسح الـ worktree والـ branch `plan/notifications`.
 13. **تعمل push بنفسك.**
 
@@ -429,6 +431,7 @@ Status: active
 Worktree: ../my-app--wallet · branch plan/wallet · base main   (only when running in a worktree)
 Specs: specs/wallet-flutter.md, specs/_enums.md, api-specs/provider-app.json
 Spec snapshot: a1b2c3d   ·   Planned: 2026-10-22
+Gap report: specs/_progress/gaps/wallet.md
 
 ## Designs
 | Screen | Design |
@@ -461,10 +464,9 @@ Design: deferred — waiting for design
 
 ## Follow-ups
 - limits endpoint (from batch 1)
-
-## Gap report
-<spec-gap-checker table>
 ```
+
+وجدول الـ gap في `specs/_progress/gaps/wallet.md`، وكل `Covers:` في الدفعات بيشاور على الـ IDs اللي فيه. الـ plans اللي اتكتبت قبل 0.12.1 الجدول فيها آخر قسم في الـ plan file نفسه (`## Gap report`)، ودي بتفضل شغالة زي ما هي.
 
 ---
 
