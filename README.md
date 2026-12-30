@@ -31,7 +31,7 @@ A [Claude Code](https://code.claude.com) plugin marketplace with one plugin, **f
 | `correctness-reviewer` | `/review-batch` | Functional bugs — logic vs intent, edge cases, async/lifecycle, state, error handling, data mapping — each with the scenario that triggers it; in tests-check mode, tests that can't fail, untested branches and test conventions | no |
 | `code-smells-reviewer` | `/review-batch` | Code smells, why they matter, cleaner version | no |
 | `architecture-reviewer` | `/review-batch` | Layering, coupling, responsibilities, Riverpod design | no |
-| `test-writer` | after implementing, alongside the reviewers; again for review bugs | Writes and runs unit + widget tests until green. For each bug the review finds, writes a test that fails before the fix (regression mode) | yes (tests) |
+| `test-writer` | after implementing, alongside the reviewers; the same agent is continued for review bugs | Writes and runs unit + widget tests until green. For each bug the review finds, writes a test that fails before the fix (regression mode) | yes (tests) |
 
 Self-contained: no other plugin is required. `/review-batch full` also runs Claude Code's built-in `/simplify`.
 

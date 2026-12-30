@@ -40,7 +40,8 @@ When the task message gives you bug findings (from `correctness-reviewer`: Scena
 - If you can't make it fail, the bug may not be real as described: keep the test, and report it as "could not reproduce" with what you tried.
 - **Leave these tests failing** — no `skip:`; the fix comes next, in the main session. Never touch production code.
 - Report per bug: finding title → test file and test name → the failure line (expected vs actual), or "could not reproduce".
-- The same call may also carry **tests-check findings** (weak or missing tests, convention breaks): fix or add those tests too — they must pass on the current code, unlike the regression tests.
+- The same task may also carry **tests-check findings** (weak or missing tests, convention breaks): fix or add those tests too — they must pass on the current code, unlike the regression tests.
+- This task often arrives as a **follow-up message after your first report**, in the same batch. Use what you already know: don't re-read the test files you wrote or the production code you already read, except the files the message says changed since. The rules above still hold — write everything, then one `flutter test` call.
 
 ## Report
 - Files created/changed, and per file the cases covered (one line each).
