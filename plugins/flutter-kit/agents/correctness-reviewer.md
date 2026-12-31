@@ -34,7 +34,7 @@ Don't run `flutter test` — you review by reading; a test-writer may be editing
 4. Review production code only, unless the task message asks for a **tests check** (below).
 
 ## Tests-check mode
-When the task message says **tests check**, review only the test files in scope, reading the production code they cover for reference:
+When the task message says **tests check**, review only the test files in scope, reading the production code they cover for reference. This mode is reading only too: no `flutter test`, no copy of the repo, no breaking the code to see which test notices. A doubt that only a run could settle goes in the report as one line marked "not run", for the caller to decide.
 - **Tests that can't fail** — no real assertion, asserting on the fake's own value, `expect` inside a callback that never runs, a `pump` that never reaches the state under test.
 - **Branches with no test** — an outcome of a notifier, a state of a screen, a role or status the code handles that no test reaches.
 - **Fakes that hide a bug** — always succeed, ignore their arguments, return what the test then asserts.
